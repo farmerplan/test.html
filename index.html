@@ -26,23 +26,7 @@
       color: var(--ink);
       font-family: system-ui, -apple-system, 'Noto Sans Thai', 'Noto Sans TC', 'Noto Sans Lao', 'Noto Sans Khmer', 'Noto Sans Myanmar', sans-serif;
       line-height: 1.5;
-      top: 0 !important;
     }
-    /* ซ่อนแถบแบนเนอร์ด้านบนของ Google Translate */
-    .goog-te-banner-frame.skiptranslate,
-    .goog-te-balloon-frame { display: none !important; }
-    .goog-logo-link, .goog-te-gadget span { display: none !important; }
-    .goog-te-gadget { color: transparent !important; font-size: 0 !important; }
-    .goog-te-combo {
-      font: inherit;
-      font-size: 14px;
-      color: var(--ink);
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-
     .wrap { max-width: 960px; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
@@ -59,9 +43,6 @@
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.primary:hover { background: var(--accent-dark); }
     button.ghost { background: var(--soft); }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .seg button { border: 0; border-radius: 0; background: #fff; padding: 7px 12px; }
-    .seg button.active { background: var(--accent); color: #fff; }
     .custom-box {
       display: none; width: 100%; flex-wrap: wrap; gap: 8px; align-items: center;
       padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px;
@@ -94,7 +75,7 @@
     }
     .market-item small { color: var(--muted); display: block; }
     @media print {
-      .topbar, .actions, #marketForm, .no-print, .skiptranslate { display: none !important; }
+      .topbar, .actions, #marketForm, .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
       .card, .hero { border: none; box-shadow: none; }
     }
@@ -104,19 +85,22 @@
   <div class="wrap">
     <div class="topbar">
       <div class="controls">
-        <!-- ปุ่มฐานหลัก TH / EN -->
-        <div class="seg" role="group" aria-label="Base Language">
-          <button type="button" id="btnBaseTh" class="active">ไทย (TH)</button>
-          <button type="button" id="btnBaseEn">English (EN)</button>
-        </div>
-
-        <!-- Google Translate สำหรับภาษาอื่นๆ -->
-        <label class="inline" title="Translate with Google">
+        <label class="inline">
           <span>🌐</span>
-          <div id="google_translate_element" class="notranslate-skip"></div>
+          <select id="fpLangSelect" aria-label="Language">
+            <option value="th">ไทย (TH)</option>
+            <option value="en">English (EN)</option>
+            <option value="zh-TW">繁體中文 (TW)</option>
+            <option value="vi">Tiếng Việt (VI)</option>
+            <option value="id">Bahasa Indonesia (ID)</option>
+            <option value="ms">Bahasa Melayu (MS)</option>
+            <option value="lo">ລາວ (LO)</option>
+            <option value="km">ខ្មែរ (KM)</option>
+            <option value="my">မြန်မာ (MY)</option>
+            <option value="tl">Filipino (TL)</option>
+          </select>
         </label>
 
-        <!-- หน่วยพื้นที่ -->
         <label class="inline">
           <span data-i18n="unitLabel">หน่วยพื้นที่:</span>
           <select id="fpUnitSelect" aria-label="Area Unit">
@@ -147,7 +131,7 @@
 
     <section class="hero">
       <h1 data-i18n="appTitle">FarmerPlan — วางแผนการปลูก</h1>
-      <p data-i18n="appSubtitle">คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานได้ฟรี</p>
+      <p data-i18n="appSubtitle">คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานออฟไลน์ได้ฟรี</p>
     </section>
 
     <div class="grid">
@@ -186,15 +170,15 @@
         <div class="stats">
           <div class="stat">
             <div class="k" data-i18n="areaLabel">พื้นที่เพาะปลูก</div>
-            <div class="v notranslate" id="outArea">-</div>
+            <div class="v" id="outArea">-</div>
           </div>
           <div class="stat">
             <div class="k" data-i18n="plantCount">จำนวนต้นโดยประมาณ</div>
-            <div class="v notranslate" id="outPlants">-</div>
+            <div class="v" id="outPlants">-</div>
           </div>
           <div class="stat">
             <div class="k" data-i18n="harvestDate">วันเก็บเกี่ยวคาดการณ์</div>
-            <div class="v notranslate" id="outHarvest">-</div>
+            <div class="v" id="outHarvest">-</div>
           </div>
           <div class="stat">
             <div class="k" data-i18n="cycleLabel">รอบการปลูก</div>
@@ -227,6 +211,11 @@
       ping: { label: '坪',    sqm: 3.305785 }
     };
 
+    const FP_DEFAULT_UNIT_BY_LANG = {
+      th: 'rai', en: 'acre', 'zh-TW': 'fen', vi: 'ha', id: 'ha',
+      ms: 'acre', lo: 'rai', km: 'ha', my: 'acre', tl: 'ha'
+    };
+
     const FP_CROPS = {
       cabbage: { days: 65, plantsPerSqm: 4 },
       chili:   { days: 90, plantsPerSqm: 2.5 },
@@ -235,10 +224,10 @@
       corn:    { days: 80, plantsPerSqm: 4.5 }
     };
 
-    const BASE_DICT = {
+    const FP_TRANSLATIONS = {
       th: {
         appTitle: 'FarmerPlan — วางแผนการปลูก',
-        appSubtitle: 'คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานได้ฟรี',
+        appSubtitle: 'คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานออฟไลน์ได้ฟรี',
         unitLabel: 'หน่วยพื้นที่:', unitCustom: 'กำหนดเอง (Custom)', saveBtn: 'บันทึก',
         plannerTitle: 'ตั้งค่าแปลงเพาะปลูก', cropLabel: 'ชนิดพืช',
         cropCabbage: 'กะหล่ำปลี (65 วัน)', cropChili: 'พริก (90 วัน)', cropLettuce: 'ผักกาดหอม (45 วัน)',
@@ -253,7 +242,7 @@
       },
       en: {
         appTitle: 'FarmerPlan — Crop Planner',
-        appSubtitle: 'Calculate area, plant count, and harvest dates for free',
+        appSubtitle: 'Calculate area, plant count, and harvest dates offline for free',
         unitLabel: 'Area unit:', unitCustom: 'Custom unit', saveBtn: 'Save',
         plannerTitle: 'Plot Settings', cropLabel: 'Crop',
         cropCabbage: 'Cabbage (65 days)', cropChili: 'Chili (90 days)', cropLettuce: 'Lettuce (45 days)',
@@ -265,11 +254,131 @@
         harvestDate: 'Expected Harvest Date', cycleLabel: 'Growth Cycle',
         exportIcs: 'Download Calendar (.ics)', printBtn: 'Print / Save PDF',
         marketTitle: 'Farm Market (Free Listing)', addListingBtn: 'Add Listing', delBtn: 'Delete', daysUnit: 'days'
+      },
+      'zh-TW': {
+        appTitle: 'FarmerPlan — 作物種植規劃',
+        appSubtitle: '免費離線計算種植面積、株數與採收日期',
+        unitLabel: '面積單位：', unitCustom: '自訂單位', saveBtn: '儲存',
+        plannerTitle: '農地設定', cropLabel: '作物種類',
+        cropCabbage: '高麗菜 (65 天)', cropChili: '辣椒 (90 天)', cropLettuce: '萵苣 (45 天)',
+        cropTomato: '番茄 (75 天)', cropCorn: '甜玉米 (80 天)',
+        areaInputLabel: '種植面積（依所選單位）', startDateLabel: '種植日期',
+        calcBtn: '計算種植計畫', measureBtn: '測量面積 (手動 / GPS)',
+        gpsIdle: '尚未取得 GPS 座標', resultTitle: '計算結果',
+        areaLabel: '種植面積', plantCount: '預估株數',
+        harvestDate: '預計採收日', cycleLabel: '生長期',
+        exportIcs: '下載行事曆 (.ics)', printBtn: '列印 / 儲存 PDF',
+        marketTitle: '農產市集 (免費刊登)', addListingBtn: '新增刊登', delBtn: '刪除', daysUnit: '天'
+      },
+      vi: {
+        appTitle: 'FarmerPlan — Lập Kế Hoạch Trồng Trọt',
+        appSubtitle: 'Tính diện tích, số cây và ngày thu hoạch ngoại tuyến miễn phí',
+        unitLabel: 'Đơn vị diện tích:', unitCustom: 'Tự nhập đơn vị', saveBtn: 'Lưu',
+        plannerTitle: 'Thiết lập lô đất', cropLabel: 'Loại cây trồng',
+        cropCabbage: 'Bắp cải (65 ngày)', cropChili: 'Ớt (90 ngày)', cropLettuce: 'Xà lách (45 ngày)',
+        cropTomato: 'Cà chua (75 ngày)', cropCorn: 'Ngô ngọt (80 ngày)',
+        areaInputLabel: 'Diện tích trồng (theo đơn vị đã chọn)', startDateLabel: 'Ngày bắt đầu trồng',
+        calcBtn: 'Tính kế hoạch', measureBtn: 'Đo diện tích (Thủ công / GPS)',
+        gpsIdle: 'Chưa đo tọa độ GPS', resultTitle: 'Kết quả tính toán',
+        areaLabel: 'Diện tích trồng', plantCount: 'Số cây dự kiến',
+        harvestDate: 'Ngày thu hoạch dự kiến', cycleLabel: 'Chu kỳ sinh trưởng',
+        exportIcs: 'Tải lịch (.ics)', printBtn: 'In / Lưu PDF',
+        marketTitle: 'Chợ Nông Sản (Đăng miễn phí)', addListingBtn: 'Thêm tin', delBtn: 'Xóa', daysUnit: 'ngày'
+      },
+      id: {
+        appTitle: 'FarmerPlan — Perencana Tanam',
+        appSubtitle: 'Hitung luas lahan, jumlah tanaman, dan panen offline gratis',
+        unitLabel: 'Satuan luas:', unitCustom: 'Satuan khusus', saveBtn: 'Simpan',
+        plannerTitle: 'Pengaturan Lahan', cropLabel: 'Jenis Tanaman',
+        cropCabbage: 'Kubis (65 hari)', cropChili: 'Cabai (90 hari)', cropLettuce: 'Selada (45 hari)',
+        cropTomato: 'Tomat (75 hari)', cropCorn: 'Jagung Manis (80 hari)',
+        areaInputLabel: 'Luas tanam (sesuai satuan)', startDateLabel: 'Tanggal mulai tanam',
+        calcBtn: 'Hitung Rencana', measureBtn: 'Ukur Lahan (Manual / GPS)',
+        gpsIdle: 'GPS belum diukur', resultTitle: 'Ringkasan Perhitungan',
+        areaLabel: 'Luas Lahan', plantCount: 'Perkiraan Tanaman',
+        harvestDate: 'Perkiraan Panen', cycleLabel: 'Siklus Tanam',
+        exportIcs: 'Unduh Kalender (.ics)', printBtn: 'Cetak / Simpan PDF',
+        marketTitle: 'Pasar Tani (Iklan Gratis)', addListingBtn: 'Tambah', delBtn: 'Hapus', daysUnit: 'hari'
+      },
+      ms: {
+        appTitle: 'FarmerPlan — Perancang Tanaman',
+        appSubtitle: 'Kira keluasan, pokok dan tarikh tuai luar talian secara percuma',
+        unitLabel: 'Unit keluasan:', unitCustom: 'Unit tersuai', saveBtn: 'Simpan',
+        plannerTitle: 'Tetapan Plot', cropLabel: 'Jenis Tanaman',
+        cropCabbage: 'Kobis (65 hari)', cropChili: 'Cili (90 hari)', cropLettuce: 'Salad (45 hari)',
+        cropTomato: 'Tomato (75 hari)', cropCorn: 'Jagung Manis (80 hari)',
+        areaInputLabel: 'Keluasan (mengikut unit)', startDateLabel: 'Tarikh mula tanam',
+        calcBtn: 'Kira Pelan', measureBtn: 'Ukur Kawasan (Manual / GPS)',
+        gpsIdle: 'GPS belum diukur', resultTitle: 'Ringkasan Kiraan',
+        areaLabel: 'Keluasan Tanaman', plantCount: 'Anggaran Pokok',
+        harvestDate: 'Jangkaan Tuai', cycleLabel: 'Kitaran Tanaman',
+        exportIcs: 'Muat Turun Kalendar (.ics)', printBtn: 'Cetak / Simpan PDF',
+        marketTitle: 'Pasar Tani (Iklan Percuma)', addListingBtn: 'Tambah', delBtn: 'Padam', daysUnit: 'hari'
+      },
+      lo: {
+        appTitle: 'FarmerPlan — ວາງແຜນການປູກ',
+        appSubtitle: 'ຄຳນວນເນື້ອທີ່, ຈຳນວນຕົ້ນ ແລະ ມື້ເກັບກ່ຽວ ຟຣີ',
+        unitLabel: 'ໜ່ວຍເນື້ອທີ່:', unitCustom: 'ກຳນົດເອງ', saveBtn: 'ບັນທຶກ',
+        plannerTitle: 'ຕັ້ງຄ່າແປງປູກ', cropLabel: 'ຊະນິດພືດ',
+        cropCabbage: 'ກະລ່ຳປີ (65 ມື້)', cropChili: 'ໝາກເຜັດ (90 ມື້)', cropLettuce: 'ສະລັດ (45 ມື້)',
+        cropTomato: 'ໝາກເລັ່ນ (75 ມື້)', cropCorn: 'ສາລີຫວານ (80 ມື້)',
+        areaInputLabel: 'ເນື້ອທີ່ປູກ (ຕາມໜ່ວຍທີ່ເລືອກ)', startDateLabel: 'ວັນທີເລີ່ມປູກ',
+        calcBtn: 'ຄຳນວນແຜນການປູກ', measureBtn: 'ວັດແທກເນື້ອທີ່ (Manual / GPS)',
+        gpsIdle: 'ຍັງບໍ່ໄດ້ວັດ GPS', resultTitle: 'ສະຫຼຸບການຄຳນວນ',
+        areaLabel: 'ເນື້ອທີ່ປູກ', plantCount: 'ຈຳນວນຕົ້ນໂດຍປະມານ',
+        harvestDate: 'ມື້ເກັບກ່ຽວຄາດຄະເນ', cycleLabel: 'ຮອບການປູກ',
+        exportIcs: 'ດາວໂຫຼດປະຕິທິນ (.ics)', printBtn: 'ພິມ / ບັນທຶກ PDF',
+        marketTitle: 'ຕະຫຼາດກະສິກຳ (ຝາກຂາຍຟຣີ)', addListingBtn: 'ເພີ່ມລາຍການ', delBtn: 'ລຶບ', daysUnit: 'ມື້'
+      },
+      km: {
+        appTitle: 'FarmerPlan — ផែនការដាំដុះ',
+        appSubtitle: 'គណនាផ្ទៃដី ចំនួនដើម និងថ្ងៃប្រមូលផល ឥតគិតថ្លៃ',
+        unitLabel: 'ឯកតាផ្ទៃដី:', unitCustom: 'កំណត់ដោយខ្លួនឯង', saveBtn: 'រក្សាទុក',
+        plannerTitle: 'កំណត់ដីដាំដុះ', cropLabel: 'ប្រភេទដំណាំ',
+        cropCabbage: 'ស្ពៃក្តោប (65 ថ្ងៃ)', cropChili: 'ម្ទេស (90 ថ្ងៃ)', cropLettuce: 'សាឡាត់ (45 ថ្ងៃ)',
+        cropTomato: 'ប៉េងប៉ោះ (75 ថ្ងៃ)', cropCorn: 'ពោតផ្អែម (80 ថ្ងៃ)',
+        areaInputLabel: 'ផ្ទៃដីដាំ (តាមឯកតា)', startDateLabel: 'ថ្ងៃចាប់ផ្តើមដាំ',
+        calcBtn: 'គណនាផែនការ', measureBtn: 'វាស់ផ្ទៃដី (Manual / GPS)',
+        gpsIdle: 'មិនទាន់វាស់ GPS', resultTitle: 'សង្ខេបការគណនា',
+        areaLabel: 'ផ្ទៃដីដាំដុះ', plantCount: 'ចំនួនដើមប៉ាន់ស្មាន',
+        harvestDate: 'ថ្ងៃប្រមូលផលរំពឹងទុក', cycleLabel: 'វដ្តដាំដុះ',
+        exportIcs: 'ទាញយកប្រតិទិន (.ics)', printBtn: 'បោះពុម្ព / រក្សាទុក PDF',
+        marketTitle: 'ផ្សារកសិកម្ម (ដាក់លក់ឥតគិតថ្លៃ)', addListingBtn: 'បន្ថែម', delBtn: 'លុប', daysUnit: 'ថ្ងៃ'
+      },
+      my: {
+        appTitle: 'FarmerPlan — စိုက်ပျိုးရေးစီမံချက်',
+        appSubtitle: 'ဧရိယာ၊ အပင်နှင့် ရိတ်သိမ်းရက်ကို အခမဲ့တွက်ချက်ပါ',
+        unitLabel: 'ဧရိယာယူနစ်:', unitCustom: 'စိတ်ကြိုက်ယူနစ်', saveBtn: 'သိမ်းဆည်းမည်',
+        plannerTitle: 'ကွက်လပ်သတ်မှတ်ချက်', cropLabel: 'သီးနှံအမျိုးအစား',
+        cropCabbage: 'ဂေါ်ဖီထုပ် (၆၅ ရက်)', cropChili: 'ငရုတ် (၉၀ ရက်)', cropLettuce: 'ဆလတ် (၄၅ ရက်)',
+        cropTomato: 'ခရမ်းချဉ် (၇၅ ရက်)', cropCorn: 'ပြောင်းဖူးချို (၈၀ ရက်)',
+        areaInputLabel: 'စိုက်ပျိုးဧရိယာ', startDateLabel: 'စတင်စိုက်ပျိုးမည့်ရက်',
+        calcBtn: 'စီမံချက်တွက်ချက်မည်', measureBtn: 'ဧရိယာတိုင်းတာမည် (Manual / GPS)',
+        gpsIdle: 'GPS မတိုင်းတာရသေးပါ', resultTitle: 'တွက်ချက်မှုအကျဉ်းချုပ်',
+        areaLabel: 'စိုက်ပျိုးဧရိယာ', plantCount: 'ခန့်မှန်းအပင်',
+        harvestDate: 'ခန့်မှန်းရိတ်သိမ်းရက်', cycleLabel: 'စိုက်ပျိုးကာလ',
+        exportIcs: 'ပြက္ခဒိန်ဒေါင်းလုဒ် (.ics)', printBtn: 'ပုံနှိပ် / PDF သိမ်းမည်',
+        marketTitle: 'စိုက်ပျိုးရေးဈေးကွက် (အခမဲ့)', addListingBtn: 'ထည့်မည်', delBtn: 'ဖျက်မည်', daysUnit: 'ရက်'
+      },
+      tl: {
+        appTitle: 'FarmerPlan — Plano sa Pagtatanim',
+        appSubtitle: 'Libreng kalkulahin ang sukat, dami ng tanim, at ani offline',
+        unitLabel: 'Yunit ng sukat:', unitCustom: 'Sariling yunit', saveBtn: 'I-save',
+        plannerTitle: 'Ayos ng Lupa', cropLabel: 'Uri ng Pananim',
+        cropCabbage: 'Repolyo (65 araw)', cropChili: 'Sili (90 araw)', cropLettuce: 'Letsugas (45 araw)',
+        cropTomato: 'Kamatis (75 araw)', cropCorn: 'Mais (80 araw)',
+        areaInputLabel: 'Sukat ng taniman (ayon sa yunit)', startDateLabel: 'Petsa ng pagtatanim',
+        calcBtn: 'Kalkulahin ang Plano', measureBtn: 'Sukatin ang Lupa (Manual / GPS)',
+        gpsIdle: 'Hindi pa nasusukat ang GPS', resultTitle: 'Buod ng Kalkulasyon',
+        areaLabel: 'Sukat ng Taniman', plantCount: 'Tinatayang Dami ng Tanim',
+        harvestDate: 'Inaasahang Araw ng Ani', cycleLabel: 'Siklo ng Tanim',
+        exportIcs: 'I-download ang Kalendaryo (.ics)', printBtn: 'I-print / I-save PDF',
+        marketTitle: 'Pamilihang Bukid (Libre)', addListingBtn: 'Magdagdag', delBtn: 'Tanggalin', daysUnit: 'araw'
       }
     };
 
     const $ = (id) => document.getElementById(id);
-    let baseLang = 'th';
+    let currentLang = 'en';
     let lastPlan = null;
 
     function storageGet(k, d = '') {
@@ -277,6 +386,26 @@
     }
     function storageSet(k, v) {
       try { localStorage.setItem(k, v); } catch (_) {}
+    }
+
+    function detectLang() {
+      const saved = storageGet('fp_lang');
+      if (saved && FP_TRANSLATIONS[saved]) return saved;
+      const list = navigator.languages || [navigator.language || 'en'];
+      for (const raw of list) {
+        const c = String(raw).toLowerCase();
+        if (c.startsWith('th')) return 'th';
+        if (c.startsWith('zh-tw') || c.startsWith('zh-hk') || c.startsWith('zh-hant')) return 'zh-TW';
+        if (c.startsWith('vi')) return 'vi';
+        if (c.startsWith('id')) return 'id';
+        if (c.startsWith('ms')) return 'ms';
+        if (c.startsWith('lo')) return 'lo';
+        if (c.startsWith('km')) return 'km';
+        if (c.startsWith('my')) return 'my';
+        if (c.startsWith('tl') || c.startsWith('fil')) return 'tl';
+        if (c.startsWith('en')) return 'en';
+      }
+      return 'en';
     }
 
     function getUnitFactor(unitKey) {
@@ -293,30 +422,17 @@
     }
 
     function formatArea(sqmValue) {
-      const unitKey = storageGet('fp_area_unit', 'rai');
+      const unitKey = storageGet('fp_area_unit', 'sqm');
       const factor = getUnitFactor(unitKey);
       const label = getUnitLabel(unitKey);
       if (unitKey === 'sqm') return `${sqmValue.toFixed(2)} m²`;
       return `${(sqmValue / factor).toFixed(2)} ${label} (${sqmValue.toFixed(2)} m²)`;
     }
 
-    function resetGoogleTranslateToBase() {
-      const combo = document.querySelector('.goog-te-combo');
-      if (combo && combo.value) {
-        combo.value = '';
-        combo.dispatchEvent(new Event('change'));
-      }
-      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-    }
-
-    function applyBaseLang(lang) {
-      baseLang = lang === 'en' ? 'en' : 'th';
-      storageSet('fp_base_lang', baseLang);
-      document.documentElement.lang = baseLang;
-      $('btnBaseTh').classList.toggle('active', baseLang === 'th');
-      $('btnBaseEn').classList.toggle('active', baseLang === 'en');
-
-      const dict = BASE_DICT[baseLang];
+    function applyLang(lang) {
+      currentLang = FP_TRANSLATIONS[lang] ? lang : 'en';
+      const dict = FP_TRANSLATIONS[currentLang];
+      document.documentElement.lang = currentLang;
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const k = el.getAttribute('data-i18n');
         if (k && Object.prototype.hasOwnProperty.call(dict, k)) el.textContent = dict[k];
@@ -328,14 +444,14 @@
     function calculate() {
       const cropKey = $('cropSelect').value;
       const crop = FP_CROPS[cropKey] || FP_CROPS.cabbage;
-      const unitKey = storageGet('fp_area_unit', 'rai');
+      const unitKey = storageGet('fp_area_unit', 'sqm');
       const rawArea = Math.max(0, parseFloat($('areaInput').value) || 0);
       const sqm = rawArea * getUnitFactor(unitKey);
       const startStr = $('startDateInput').value || new Date().toISOString().slice(0, 10);
       const startDate = new Date(startStr + 'T00:00:00');
       const harvestDate = new Date(startDate.getTime() + crop.days * 86400000);
       const plants = Math.round(sqm * crop.plantsPerSqm);
-      const dict = BASE_DICT[baseLang];
+      const dict = FP_TRANSLATIONS[currentLang];
 
       $('outArea').textContent = formatArea(sqm);
       $('outPlants').textContent = plants.toLocaleString();
@@ -377,7 +493,7 @@
     }
     function renderMarket() {
       const list = loadMarket();
-      const delLabel = BASE_DICT[baseLang].delBtn;
+      const delLabel = FP_TRANSLATIONS[currentLang].delBtn;
       const container = $('marketList');
       container.innerHTML = '';
       list.forEach((item, idx) => {
@@ -403,25 +519,35 @@
 
     // Init
     $('startDateInput').value = new Date().toISOString().slice(0, 10);
-    const savedBase = storageGet('fp_base_lang', 'th');
-    const initialUnit = storageGet('fp_area_unit', savedBase === 'en' ? 'acre' : 'rai');
+    const initialLang = detectLang();
+    $('fpLangSelect').value = initialLang;
+
+    let initialUnit = storageGet('fp_area_unit');
+    if (!initialUnit) {
+      initialUnit = FP_DEFAULT_UNIT_BY_LANG[initialLang] || 'sqm';
+      storageSet('fp_area_unit', initialUnit);
+    }
     $('fpUnitSelect').value = initialUnit;
     $('fpCustomUnitBox').style.display = initialUnit === 'custom' ? 'flex' : 'none';
     $('fpCustomUnitName').value = storageGet('fp_custom_unit_name');
     $('fpCustomUnitSqm').value = storageGet('fp_custom_unit_sqm');
 
-    $('btnBaseTh').addEventListener('click', () => {
-      resetGoogleTranslateToBase();
-      applyBaseLang('th');
-    });
-    $('btnBaseEn').addEventListener('click', () => {
-      resetGoogleTranslateToBase();
-      applyBaseLang('en');
+    $('fpLangSelect').addEventListener('change', (e) => {
+      const nextLang = e.target.value;
+      storageSet('fp_lang', nextLang);
+      if (!storageGet('fp_unit_locked')) {
+        const suggested = FP_DEFAULT_UNIT_BY_LANG[nextLang] || 'sqm';
+        storageSet('fp_area_unit', suggested);
+        $('fpUnitSelect').value = suggested;
+        $('fpCustomUnitBox').style.display = 'none';
+      }
+      applyLang(nextLang);
     });
 
     $('fpUnitSelect').addEventListener('change', (e) => {
       const u = e.target.value;
       storageSet('fp_area_unit', u);
+      storageSet('fp_unit_locked', '1');
       $('fpCustomUnitBox').style.display = u === 'custom' ? 'flex' : 'none';
       calculate();
     });
@@ -433,6 +559,7 @@
       storageSet('fp_custom_unit_name', name);
       storageSet('fp_custom_unit_sqm', String(sqm));
       storageSet('fp_area_unit', 'custom');
+      storageSet('fp_unit_locked', '1');
       calculate();
     });
 
@@ -471,21 +598,8 @@
       renderMarket();
     });
 
-    applyBaseLang(savedBase);
-
-    window.googleTranslateElementInit = function () {
-      new google.translate.TranslateElement(
-        {
-          pageLanguage: 'th',
-          includedLanguages: 'th,en,zh-TW,vi,id,ms,lo,km,my,tl',
-          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false
-        },
-        'google_translate_element'
-      );
-    };
+    applyLang(initialLang);
   })();
   </script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
