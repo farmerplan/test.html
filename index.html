@@ -2932,20 +2932,63 @@
       calculatePlan(false);
     });
   </script>
-  <script>
-  function fpResetGoogleTranslate() {
-    const combo = document.querySelector('.goog-te-combo');
+<!-- v1.2 - Force TH/EN base & clear stuck Chinese googtrans cookie -->
+<script>
+  function fpClearTranslateCookies() {
+    var domains = [
+      '',
+      location.hostname,
+      '.' + location.hostname,
+      'farmerplan.github.io',
+      '.github.io'
+    ];
+    var paths = ['/', ''];
+    for (var i = 0; i < domains.length; i++) {
+      for (var j = 0; j < paths.length; j++) {
+        var d = domains[i] ? '; domain=' + domains[i] : '';
+        var p = paths[j] ? '; path=' + paths[j] : '';
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT' + p + d;
+      }
+    }
+  }
+
+  function fpSetBaseLanguage(lang, reloadIfNeeded) {
+    var base = (lang === 'en') ? 'en' : 'th';
+    try { localStorage.setItem('fp_base_lang', base); } catch (_) {}
+    document.documentElement.setAttribute('lang', base);
+
+    var hadCookie = document.cookie.indexOf('googtrans=') !== -1;
+    fpClearTranslateCookies();
+
+    var combo = document.querySelector('.goog-te-combo');
     if (combo && combo.value) {
       combo.value = '';
       combo.dispatchEvent(new Event('change'));
     }
-    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+
+    if (reloadIfNeeded && (hadCookie || (combo && combo.value))) {
+      location.reload();
+    }
   }
 
+  // รันทันทีก่อนโหลด widget เพื่อกันการเด้งเป็นภาษาจีนจากคุกกี้เก่า
+  (function () {
+    var saved = 'th';
+    try { saved = localStorage.getItem('fp_base_lang') || 'th'; } catch (_) {}
+    if (saved !== 'th' && saved !== 'en') saved = 'th';
+
+    // ถ้ามีคุกกี้ googtrans ชี้ไปที่ภาษาจีน ให้ล้างก่อนเริ่ม
+    if (/(?:^|;\s*)googtrans=[^;]*zh/i.test(document.cookie)) {
+      fpClearTranslateCookies();
+    }
+    document.documentElement.setAttribute('lang', saved);
+  })();
   function googleTranslateElementInit() {
+    var saved = 'th';
+    try { saved = localStorage.getItem('fp_base_lang') || 'th'; } catch (_) {}
     new google.translate.TranslateElement(
       {
-        pageLanguage: 'th',
+        pageLanguage: (saved === 'en') ? 'en' : 'th',
         includedLanguages: 'th,en,zh-TW,vi,id,ms,lo,km,my,tl',
         layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
         autoDisplay: false
@@ -2954,6 +2997,7 @@
     );
   }
 </script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
