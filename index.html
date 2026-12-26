@@ -3007,8 +3007,385 @@
     );
   }
 </script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- แผงและสคริปต์ v1.3.5 + v1.3.6 -->
 
+  <script>
+    function googleTranslateElementInit() {
+      // โค้ด init เดิมของคุณ (ถ้ามี)
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- v1.3.5 START: Soil Panel & Complete Logic -->
+<section id="fp-soil-panel" style="display:none;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:12px 0;background:#ffffff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+    <strong id="fp-soil-title">เครื่องมือตรวจดิน</strong>
+    <button type="button" id="fp-soil-close" onclick="fpToggleSoilPanel(null)">ปิด</button>
+  </div>
+
+  <div id="fp-mode-ph" style="display:none;">
+    <label>ค่า pH ที่วัดได้: <input type="number" id="fp-ph-value" step="0.1" min="3.0" max="9.5" value="5.2" style="width:90px;"></label>
+    <label style="margin-left:10px;">เนื้อดิน:
+      <select id="fp-soil-texture">
+        <option value="sand">ดินทราย</option>
+        <option value="loam" selected>ดินร่วน</option>
+        <option value="clay">ดินเหนียว</option>
+      </select>
+    </label>
+    <label style="margin-left:10px;">พื้นที่แปลง (ไร่): <input type="number" id="fp-ph-rai" step="0.1" min="0.1" value="1" style="width:80px;"></label>
+    <div style="margin-top:10px;"><button type="button" id="fp-btn-calc-ph" onclick="fpCalcPH()">คำนวณการปรับ pH</button></div>
+    <div id="fp-ph-result" style="margin-top:10px;"></div>
+  </div>
+
+  <div id="fp-mode-npk" style="display:none;">
+    <label>พืช:
+      <select id="fp-crop-type">
+        <option value="cabbage" selected>กะหล่ำปลี</option>
+        <option value="chili">พริก</option>
+        <option value="corn">ข้าวโพด</option>
+      </select>
+    </label>
+    <label style="margin-left:10px;">พื้นที่แปลง (ไร่): <input type="number" id="fp-npk-rai" step="0.1" min="0.1" value="1" style="width:80px;"></label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+      <label>N (%): <input type="number" id="fp-n-pct" step="0.01" min="0" max="5" value="0.08" style="width:75px;"></label>
+      <label>P (ppm): <input type="number" id="fp-p-ppm" step="1" min="0" max="200" value="12" style="width:75px;"></label>
+      <label>K (ppm): <input type="number" id="fp-k-ppm" step="1" min="0" max="500" value="65" style="width:75px;"></label>
+    </div>
+    <div style="margin-top:10px;"><button type="button" id="fp-btn-calc-npk" onclick="fpCalcNPK()">คำนวณปุ๋ย ก.ก./ไร่</button></div>
+    <div id="fp-npk-result" style="margin-top:10px;"></div>
+  </div>
+
+  <p id="fp-soil-note" style="margin:12px 0 0;font-size:12px;color:#64748b;">
+    หมายเหตุ: เป็นการประเมินเบื้องต้นสำหรับผู้ใช้งาน ควรอิงผลชุดตรวจ/แล็บจริงและทดสอบในแปลงย่อยก่อนใช้ปริมาณมาก
+  </p>
+</section>
+
+<script>
+  window.FP_SOIL_I18N = {
+    th: {
+      btnPh: '1. ตรวจค่า pH ดิน (ก.ก./ไร่)',
+      btnNpk: '2. ตรวจธาตุ N-P-K (ก.ก./ไร่)',
+      close: 'ปิด',
+      titlePh: '1. วิเคราะห์ค่า pH ดินและการปรับสภาพ',
+      titleNpk: '2. วิเคราะห์ธาตุ N-P-K และคำนวณปุ๋ย',
+      phLabel: 'ค่า pH ที่วัดได้:',
+      textureLabel: 'เนื้อดิน:',
+      sand: 'ดินทราย',
+      loam: 'ดินร่วน',
+      clay: 'ดินเหนียว',
+      raiLabel: 'พื้นที่แปลง (ไร่):',
+      calcPh: 'คำนวณการปรับ pH',
+      cropLabel: 'พืช:',
+      cabbage: 'กะหล่ำปลี',
+      chili: 'พริก',
+      corn: 'ข้าวโพด',
+      calcNpk: 'คำนวณปุ๋ย ก.ก./ไร่',
+      note: 'หมายเหตุ: เป็นการประเมินเบื้องต้นสำหรับผู้ใช้งาน ควรอิงผลชุดตรวจ/แล็บจริงและทดสอบในแปลงย่อยก่อนใช้ปริมาณมาก',
+      statusLabel: 'สถานะ:',
+      matLabel: 'วัสดุแนะนำ:',
+      rateLabel: 'อัตราแนะนำ:',
+      perRai: 'ก.ก./ไร่',
+      kgUnit: 'ก.ก.',
+      plotTotal: 'แปลง',
+      raiUnit: 'ไร่',
+      acidStrong: 'กรดจัดมาก',
+      acid: 'กรด',
+      neutral: 'กลาง (เหมาะสม)',
+      alkaline: 'เบส / ด่าง',
+      matNeutral: 'ไม่ต้องปรับ pH (เติมปุ๋ยอินทรีย์ตามปกติ)',
+      matAcid: 'โดโลไมท์ หรือปูนมาร์ล',
+      matAlk: 'ปุ๋ยหมัก/อินทรียวัตถุ หรือกำมะถันผง (ประเมินเพิ่มตามแปลง)',
+      levelLabel: 'ระดับดินโดยประมาณ:',
+      low: 'ต่ำ',
+      med: 'กลาง',
+      high: 'สูง',
+      perRaiMix: 'แม่ปุ๋ย/ไร่:',
+      urea: 'ยูเรีย (46-0-0)',
+      dap: 'แดป (18-46-0)',
+      mop: 'โพแทสเซียม (0-0-60)',
+      totalPlot: 'รวมทั้งแปลง'
+    },
+    en: {
+      btnPh: '1. Soil pH Check (kg/rai)',
+      btnNpk: '2. N-P-K Check (kg/rai)',
+      close: 'Close',
+      titlePh: '1. Soil pH Analysis & Amendment',
+      titleNpk: '2. N-P-K Analysis & Fertilizer Plan',
+      phLabel: 'Measured pH:',
+      textureLabel: 'Soil texture:',
+      sand: 'Sandy',
+      loam: 'Loam',
+      clay: 'Clay',
+      raiLabel: 'Area (rai):',
+      calcPh: 'Calculate pH Amendment',
+      cropLabel: 'Crop:',
+      cabbage: 'Cabbage',
+      chili: 'Chili',
+      corn: 'Corn',
+      calcNpk: 'Calculate N-P-K (kg/rai)',
+      note: 'Note: Preliminary estimate for visitors. Verify with a test kit or lab and trial on a small patch first.',
+      statusLabel: 'Status:',
+      matLabel: 'Suggested amendment:',
+      rateLabel: 'Suggested rate:',
+      perRai: 'kg/rai',
+      kgUnit: 'kg',
+      plotTotal: 'Plot',
+      raiUnit: 'rai',
+      acidStrong: 'Strongly acidic',
+      acid: 'Acidic',
+      neutral: 'Neutral (Optimal)',
+      alkaline: 'Alkaline',
+      matNeutral: 'No pH adjustment needed (keep normal organic matter)',
+      matAcid: 'Dolomite or marl lime',
+      matAlk: 'Compost/organic matter or elemental sulfur (verify in field)',
+      levelLabel: 'Estimated soil levels:',
+      low: 'Low',
+      med: 'Medium',
+      high: 'High',
+      perRaiMix: 'Straight fertilizers/rai:',
+      urea: 'Urea (46-0-0)',
+      dap: 'DAP (18-46-0)',
+      mop: 'MOP (0-0-60)',
+      totalPlot: 'Plot total'
+    }
+  };
+
+  function fpGetSoilLang() {
+    var lang = 'th';
+    try { lang = localStorage.getItem('fp_base_lang') || document.documentElement.lang || 'th'; } catch (_) {}
+    return (String(lang).toLowerCase().indexOf('en') === 0) ? 'en' : 'th';
+  }
+
+  function fpApplySoilLang(lang) {
+    var code = (lang === 'en') ? 'en' : 'th';
+    var t = window.FP_SOIL_I18N[code];
+    var setText = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setText('fp-btn-ph', t.btnPh);
+    setText('fp-btn-npk', t.btnNpk);
+    setText('fp-soil-close', t.close);
+    setText('fp-soil-note', t.note);
+    setText('fp-btn-calc-ph', t.calcPh);
+    setText('fp-btn-calc-npk', t.calcNpk);
+
+    var phBox = document.getElementById('fp-mode-ph');
+    var npkBox = document.getElementById('fp-mode-npk');
+    setText('fp-soil-title', (npkBox && npkBox.style.display !== 'none') ? t.titleNpk : t.titlePh);
+
+    var tex = document.getElementById('fp-soil-texture');
+    if (tex && tex.options.length === 3) {
+      tex.options[0].text = t.sand;
+      tex.options[1].text = t.loam;
+      tex.options[2].text = t.clay;
+    }
+    var crop = document.getElementById('fp-crop-type');
+    if (crop && crop.options.length === 3) {
+      crop.options[0].text = t.cabbage;
+      crop.options[1].text = t.chili;
+      crop.options[2].text = t.corn;
+    }
+
+    if (phBox) {
+      var pLabels = phBox.querySelectorAll('label');
+      if (pLabels[0] && pLabels[0].firstChild) pLabels[0].firstChild.nodeValue = t.phLabel + ' ';
+      if (pLabels[1] && pLabels[1].firstChild) pLabels[1].firstChild.nodeValue = t.textureLabel + ' ';
+      if (pLabels[2] && pLabels[2].firstChild) pLabels[2].firstChild.nodeValue = t.raiLabel + ' ';
+    }
+    if (npkBox) {
+      var nLabels = npkBox.querySelectorAll('label');
+      if (nLabels[0] && nLabels[0].firstChild) nLabels[0].firstChild.nodeValue = t.cropLabel + ' ';
+      if (nLabels[1] && nLabels[1].firstChild) nLabels[1].firstChild.nodeValue = t.raiLabel + ' ';
+    }
+
+    var phOut = document.getElementById('fp-ph-result');
+    if (phOut && phOut.innerHTML.trim()) fpCalcPH();
+    var npkOut = document.getElementById('fp-npk-result');
+    if (npkOut && npkOut.innerHTML.trim()) fpCalcNPK();
+  }
+
+  function fpToggleSoilPanel(mode) {
+    var panel = document.getElementById('fp-soil-panel');
+    var phBox = document.getElementById('fp-mode-ph');
+    var npkBox = document.getElementById('fp-mode-npk');
+    if (!panel) return;
+
+    var isSameOpen = panel.style.display !== 'none' &&
+      ((mode === 'ph' && phBox.style.display !== 'none') ||
+       (mode === 'npk' && npkBox.style.display !== 'none'));
+
+    if (!mode || isSameOpen) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    panel.style.display = 'block';
+    phBox.style.display = (mode === 'ph') ? 'block' : 'none';
+    npkBox.style.display = (mode === 'npk') ? 'block' : 'none';
+    fpApplySoilLang(fpGetSoilLang());
+  }
+
+  function fpCalcPH() {
+    var phEl = document.getElementById('fp-ph-value');
+    var texEl = document.getElementById('fp-soil-texture');
+    var raiEl = document.getElementById('fp-ph-rai');
+    var out = document.getElementById('fp-ph-result');
+    if (!phEl || !texEl || !raiEl || !out) return;
+
+    var ph = parseFloat(phEl.value);
+    var texture = texEl.value;
+    var rai = Math.max(0.1, parseFloat(raiEl.value) || 1);
+    if (isNaN(ph)) return;
+
+    var t = window.FP_SOIL_I18N[fpGetSoilLang()];
+    var baseByTexture = { sand: 150, loam: 300, clay: 500 };
+    var status = t.neutral;
+    var material = t.matNeutral;
+    var ratePerRai = 0;
+
+    if (ph < 5.5) {
+      status = (ph < 4.8) ? t.acidStrong : t.acid;
+      var severity = Math.min(1.4, Math.max(0.6, (6.0 - ph) / 1.2));
+      ratePerRai = Math.round((baseByTexture[texture] || 300) * severity);
+      material = t.matAcid;
+    } else if (ph > 7.5) {
+      status = t.alkaline;
+      ratePerRai = (texture === 'clay') ? 600 : 400;
+      material = t.matAlk;
+    }
+
+    var totalKg = Math.round(ratePerRai * rai);
+    out.innerHTML =
+      '<div><strong>' + t.statusLabel + '</strong> ' + status + ' (pH ' + ph.toFixed(1) + ')</div>' +
+      '<div><strong>' + t.matLabel + '</strong> ' + material + '</div>' +
+      '<div><strong>' + t.rateLabel + '</strong> ' + ratePerRai + ' ' + t.perRai +
+      ' (' + t.plotTotal + ' ' + rai + ' ' + t.raiUnit + ' = <strong>' + totalKg + ' ' + t.kgUnit + '</strong>)</div>';
+  }
+
+  function fpCalcNPK() {
+    var cropEl = document.getElementById('fp-crop-type');
+    var raiEl = document.getElementById('fp-npk-rai');
+    var nEl = document.getElementById('fp-n-pct');
+    var pEl = document.getElementById('fp-p-ppm');
+    var kEl = document.getElementById('fp-k-ppm');
+    var out = document.getElementById('fp-npk-result');
+    if (!cropEl || !raiEl || !nEl || !pEl || !kEl || !out) return;
+
+    var crop = cropEl.value;
+    var rai = Math.max(0.1, parseFloat(raiEl.value) || 1);
+    var nPct = parseFloat(nEl.value) || 0;
+    var pPpm = parseFloat(pEl.value) || 0;
+    var kPpm = parseFloat(kEl.value) || 0;
+
+    var t = window.FP_SOIL_I18N[fpGetSoilLang()];
+    var reqMap = {
+      cabbage: { n: 15, p: 10, k: 10 },
+      chili:   { n: 18, p: 12, k: 16 },
+      corn:    { n: 20, p: 10, k: 10 }
+    };
+    var req = reqMap[crop] || reqMap.cabbage;
+
+    var nFactor = (nPct < 0.1) ? 1.2 : (nPct <= 0.2 ? 1.0 : 0.5);
+    var pFactor = (pPpm < 15) ? 1.2 : (pPpm <= 30 ? 1.0 : 0.5);
+    var kFactor = (kPpm < 80) ? 1.2 : (kPpm <= 150 ? 1.0 : 0.5);
+
+    var lvl = function (f) { return f > 1 ? t.low : (f < 1 ? t.high : t.med); };
+
+    var ureaPerRai = Math.round((req.n * nFactor) / 0.46);
+    var dapPerRai  = Math.round((req.p * pFactor) / 0.46);
+    var mopPerRai  = Math.round((req.k * kFactor) / 0.60);
+
+    out.innerHTML =
+      '<div><strong>' + t.levelLabel + '</strong> N ' + lvl(nFactor) +
+      ' | P ' + lvl(pFactor) +
+      ' | K ' + lvl(kFactor) + '</div>' +
+      '<div><strong>' + t.perRaiMix + '</strong> ' +
+      t.urea + ' ~' + ureaPerRai + ' ' + t.kgUnit + ', ' +
+      t.dap + ' ~' + dapPerRai + ' ' + t.kgUnit + ', ' +
+      t.mop + ' ~' + mopPerRai + ' ' + t.kgUnit + '</div>' +
+      '<div><strong>' + t.totalPlot + ' (' + rai + ' ' + t.raiUnit + '):</strong> ' +
+      t.urea + ' ~' + Math.round(ureaPerRai * rai) + ' ' + t.kgUnit + ' | ' +
+      t.dap + ' ~' + Math.round(dapPerRai * rai) + ' ' + t.kgUnit + ' | ' +
+      t.mop + ' ~' + Math.round(mopPerRai * rai) + ' ' + t.kgUnit + '</div>';
+  }
+
+  (function () {
+    if (typeof window.fpSetBaseLanguage === 'function' && !window.__fpSoilWrapped) {
+      var origSetBase = window.fpSetBaseLanguage;
+      window.fpSetBaseLanguage = function (lang, reloadIfNeeded) {
+        fpApplySoilLang(lang);
+        return origSetBase(lang, reloadIfNeeded);
+      };
+      window.__fpSoilWrapped = true;
+    }
+    fpApplySoilLang(fpGetSoilLang());
+  })();
+</script>
+<!-- v1.3.5 END: Soil Panel & Complete Logic -->
+<!-- v1.3.6 START: Guaranteed TH/EN Sync for v1.3.5 -->
+<script>
+  (function () {
+    function fpSyncSoilSafe(lang) {
+      var target = (String(lang || '').toLowerCase().indexOf('en') === 0) ? 'en' : 'th';
+      try { localStorage.setItem('fp_base_lang', target); } catch (_) {}
+      document.documentElement.setAttribute('lang', target);
+      if (typeof window.fpApplySoilLang === 'function') {
+        window.fpApplySoilLang(target);
+      }
+    }
+
+    function fpBindLangButtons() {
+      var candidates = document.querySelectorAll('button, a, [role="button"]');
+      for (var i = 0; i < candidates.length; i++) {
+        var el = candidates[i];
+        if (el.closest && el.closest('#fp-soil-panel, #fp-soil-toolbar')) continue;
+        if (el.dataset && el.dataset.fpSoilBound === '1') continue;
+
+        var txt = (el.textContent || '').trim().toUpperCase();
+        var idOrAttr = ((el.id || '') + ' ' + (el.getAttribute('data-lang') || '') + ' ' + (el.getAttribute('onclick') || '')).toLowerCase();
+
+        var lang = null;
+        if (txt === 'EN' || txt === 'ENGLISH' || /\b(setlang\(['"]?en|lang=['"]?en|btn-en|lang-en)\b/.test(idOrAttr)) {
+          lang = 'en';
+        } else if (txt === 'TH' || txt === 'ไทย' || txt === 'THAI' || /\b(setlang\(['"]?th|lang=['"]?th|btn-th|lang-th)\b/.test(idOrAttr)) {
+          lang = 'th';
+        }
+
+        if (lang) {
+          el.dataset.fpSoilBound = '1';
+          el.addEventListener('click', (function (chosenLang) {
+            return function () {
+              setTimeout(function () { fpSyncSoilSafe(chosenLang); }, 0);
+              setTimeout(function () { fpSyncSoilSafe(chosenLang); }, 120);
+            };
+          })(lang), false);
+        }
+      }
+    }
+
+    // ดักการเปลี่ยน <html lang="..."> เผื่อโค้ดเดิมสลับภาษาผ่าน attribute
+    if (window.MutationObserver) {
+      var obs = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          if (mutations[i].attributeName === 'lang') {
+            var cur = document.documentElement.getAttribute('lang');
+            if (typeof window.fpApplySoilLang === 'function') {
+              window.fpApplySoilLang(cur);
+            }
+          }
+        }
+      });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fpBindLangButtons);
+    } else {
+      fpBindLangButtons();
+    }
+  })();
+</script>
+<!-- v1.3.6 END: Guaranteed TH/EN Sync for v1.3.5 -->
 </body>
 </html>
