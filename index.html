@@ -1148,6 +1148,75 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- v1.3 - Soil pH & NPK Buttons (Visitor-facing) -->
+<div id="fp-soil-toolbar" class="notranslate-skip" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+  <button type="button" id="fp-btn-ph" onclick="fpToggleSoilPanel('ph')">
+    1. ตรวจค่า pH ดิน (ก.ก./ไร่)
+  </button>
+  <button type="button" id="fp-btn-npk" onclick="fpToggleSoilPanel('npk')">
+    2. ตรวจธาตุ N-P-K (ก.ก./ไร่)
+  </button>
+</div>
+
+<section id="fp-soil-panel" style="display:none;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:12px 0;background:#ffffff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+    <strong id="fp-soil-title">เครื่องมือตรวจดิน</strong>
+    <button type="button" onclick="fpToggleSoilPanel(null)">ปิด</button>
+  </div>
+
+  <!-- โหมด 1: pH -->
+  <div id="fp-mode-ph" style="display:none;">
+    <label>
+      ค่า pH ที่วัดได้:
+      <input type="number" id="fp-ph-value" step="0.1" min="3.0" max="9.5" value="5.2" style="width:90px;">
+    </label>
+    <label style="margin-left:10px;">
+      เนื้อดิน:
+      <select id="fp-soil-texture">
+        <option value="sand">ดินทราย</option>
+        <option value="loam" selected>ดินร่วน</option>
+        <option value="clay">ดินเหนียว</option>
+      </select>
+    </label>
+    <label style="margin-left:10px;">
+      พื้นที่แปลง (ไร่):
+      <input type="number" id="fp-ph-rai" step="0.1" min="0.1" value="1" style="width:80px;">
+    </label>
+    <div style="margin-top:10px;">
+      <button type="button" onclick="fpCalcPH()">คำนวณการปรับ pH</button>
+    </div>
+    <div id="fp-ph-result" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- โหมด 2: N-P-K -->
+  <div id="fp-mode-npk" style="display:none;">
+    <label>
+      พืช:
+      <select id="fp-crop-type">
+        <option value="cabbage" selected>กะหล่ำปลี</option>
+        <option value="chili">พริก</option>
+        <option value="corn">ข้าวโพด</option>
+      </select>
+    </label>
+    <label style="margin-left:10px;">
+      พื้นที่แปลง (ไร่):
+      <input type="number" id="fp-npk-rai" step="0.1" min="0.1" value="1" style="width:80px;">
+    </label>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+      <label>N (%): <input type="number" id="fp-n-pct" step="0.01" min="0" max="5" value="0.08" style="width:75px;"></label>
+      <label>P (ppm): <input type="number" id="fp-p-ppm" step="1" min="0" max="200" value="12" style="width:75px;"></label>
+      <label>K (ppm): <input type="number" id="fp-k-ppm" step="1" min="0" max="500" value="65" style="width:75px;"></label>
+    </div>
+    <div style="margin-top:10px;">
+      <button type="button" onclick="fpCalcNPK()">คำนวณปุ๋ย ก.ก./ไร่</button>
+    </div>
+    <div id="fp-npk-result" style="margin-top:10px;"></div>
+  </div>
+
+  <p style="margin:12px 0 0;font-size:12px;color:#64748b;">
+    หมายเหตุ: เป็นการประเมินเบื้องต้นสำหรับผู้ใช้งาน ควรอิงผลชุดตรวจ/แล็บจริงและทดสอบในแปลงย่อยก่อนใช้ปริมาณมาก
+  </p>
+</section>
     <!-- Top Header -->
     <header class="top-header">
       <div class="brand-left">
@@ -2999,5 +3068,94 @@
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<!-- v1.3 - Soil pH & NPK Calculation Logic -->
+<script>
+  function fpToggleSoilPanel(mode) {
+    var panel = document.getElementById('fp-soil-panel');
+    var phBox = document.getElementById('fp-mode-ph');
+    var npkBox = document.getElementById('fp-mode-npk');
+    var title = document.getElementById('fp-soil-title');
+    if (!panel) return;
+
+    if (!mode || (panel.style.display !== 'none' && ((mode === 'ph' && phBox.style.display !== 'none') || (mode === 'npk' && npkBox.style.display !== 'none')))) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    panel.style.display = 'block';
+    phBox.style.display = (mode === 'ph') ? 'block' : 'none';
+    npkBox.style.display = (mode === 'npk') ? 'block' : 'none';
+    title.textContent = (mode === 'ph')
+      ? '1. วิเคราะห์ค่า pH ดินและการปรับสภาพ'
+      : '2. วิเคราะห์ธาตุ N-P-K และคำนวณปุ๋ย';
+  }
+
+  function fpCalcPH() {
+    var ph = parseFloat(document.getElementById('fp-ph-value').value);
+    var texture = document.getElementById('fp-soil-texture').value;
+    var rai = Math.max(0.1, parseFloat(document.getElementById('fp-ph-rai').value) || 1);
+    var out = document.getElementById('fp-ph-result');
+    if (isNaN(ph)) return;
+
+    var baseByTexture = { sand: 150, loam: 300, clay: 500 };
+    var status = 'กลาง (เหมาะสม)';
+    var material = 'ไม่ต้องปรับ pH (เติมปุ๋ยอินทรีย์ตามปกติ)';
+    var ratePerRai = 0;
+
+    if (ph < 5.5) {
+      status = (ph < 4.8) ? 'กรดจัดมาก' : 'กรด';
+      var severity = Math.min(1.4, Math.max(0.6, (6.0 - ph) / 1.2));
+      ratePerRai = Math.round((baseByTexture[texture] || 300) * severity);
+      material = 'โดโลไมท์ หรือปูนมาร์ล';
+    } else if (ph > 7.5) {
+      status = 'เบส / ด่าง';
+      ratePerRai = (texture === 'clay') ? 600 : 400;
+      material = 'ปุ๋ยหมัก/อินทรียวัตถุ หรือกำมะถันผง (ประเมินเพิ่มตามแปลง)';
+    }
+
+    var totalKg = Math.round(ratePerRai * rai);
+    out.innerHTML =
+      '<div><strong>สถานะ:</strong> ' + status + ' (pH ' + ph.toFixed(1) + ')</div>' +
+      '<div><strong>วัสดุแนะนำ:</strong> ' + material + '</div>' +
+      '<div><strong>อัตราแนะนำ:</strong> ' + ratePerRai + ' ก.ก./ไร่ (แปลง ' + rai + ' ไร่ = <strong>' + totalKg + ' ก.ก.</strong>)</div>';
+  }
+
+  function fpCalcNPK() {
+    var crop = document.getElementById('fp-crop-type').value;
+    var rai = Math.max(0.1, parseFloat(document.getElementById('fp-npk-rai').value) || 1);
+    var nPct = parseFloat(document.getElementById('fp-n-pct').value) || 0;
+    var pPpm = parseFloat(document.getElementById('fp-p-ppm').value) || 0;
+    var kPpm = parseFloat(document.getElementById('fp-k-ppm').value) || 0;
+    var out = document.getElementById('fp-npk-result');
+
+    var reqMap = {
+      cabbage: { n: 15, p: 10, k: 10 },
+      chili:   { n: 18, p: 12, k: 16 },
+      corn:    { n: 20, p: 10, k: 10 }
+    };
+    var req = reqMap[crop] || reqMap.cabbage;
+
+    var nFactor = (nPct < 0.1) ? 1.2 : (nPct <= 0.2 ? 1.0 : 0.5);
+    var pFactor = (pPpm < 15) ? 1.2 : (pPpm <= 30 ? 1.0 : 0.5);
+    var kFactor = (kPpm < 80) ? 1.2 : (kPpm <= 150 ? 1.0 : 0.5);
+
+    var needN = req.n * nFactor;
+    var needP = req.p * pFactor;
+    var needK = req.k * kFactor;
+
+    var ureaPerRai = Math.round(needN / 0.46);
+    var dapPerRai  = Math.round(needP / 0.46);
+    var mopPerRai  = Math.round(needK / 0.60);
+
+    out.innerHTML =
+      '<div><strong>ระดับดินโดยประมาณ:</strong> N ' + (nFactor > 1 ? 'ต่ำ' : nFactor < 1 ? 'สูง' : 'กลาง') +
+      ' | P ' + (pFactor > 1 ? 'ต่ำ' : pFactor < 1 ? 'สูง' : 'กลาง') +
+      ' | K ' + (kFactor > 1 ? 'ต่ำ' : kFactor < 1 ? 'สูง' : 'กลาง') + '</div>' +
+      '<div><strong>แม่ปุ๋ย/ไร่:</strong> ยูเรีย (46-0-0) ~' + ureaPerRai + ' ก.ก., แดป (18-46-0) ~' + dapPerRai + ' ก.ก., โพแทสเซียม (0-0-60) ~' + mopPerRai + ' ก.ก.</div>' +
+      '<div><strong>รวมทั้งแปลง (' + rai + ' ไร่):</strong> ยูเรีย ~' + Math.round(ureaPerRai * rai) +
+      ' ก.ก. | แดป ~' + Math.round(dapPerRai * rai) +
+      ' ก.ก. | โพแทสเซียม ~' + Math.round(mopPerRai * rai) + ' ก.ก.</div>';
+  }
+        </script>
 </body>
 </html>
