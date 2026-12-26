@@ -1158,65 +1158,6 @@
   </button>
 </div>
 <!-- v1.3.5 END: Soil Buttons -->
-<section id="fp-soil-panel" style="display:none;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:12px 0;background:#ffffff;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-    <strong id="fp-soil-title">เครื่องมือตรวจดิน</strong>
-    <button type="button" onclick="fpToggleSoilPanel(null)">ปิด</button>
-  </div>
-
-  <!-- โหมด 1: pH -->
-  <div id="fp-mode-ph" style="display:none;">
-    <label>
-      ค่า pH ที่วัดได้:
-      <input type="number" id="fp-ph-value" step="0.1" min="3.0" max="9.5" value="5.2" style="width:90px;">
-    </label>
-    <label style="margin-left:10px;">
-      เนื้อดิน:
-      <select id="fp-soil-texture">
-        <option value="sand">ดินทราย</option>
-        <option value="loam" selected>ดินร่วน</option>
-        <option value="clay">ดินเหนียว</option>
-      </select>
-    </label>
-    <label style="margin-left:10px;">
-      พื้นที่แปลง (ไร่):
-      <input type="number" id="fp-ph-rai" step="0.1" min="0.1" value="1" style="width:80px;">
-    </label>
-    <div style="margin-top:10px;">
-      <button type="button" onclick="fpCalcPH()">คำนวณการปรับ pH</button>
-    </div>
-    <div id="fp-ph-result" style="margin-top:10px;"></div>
-  </div>
-
-  <!-- โหมด 2: N-P-K -->
-  <div id="fp-mode-npk" style="display:none;">
-    <label>
-      พืช:
-      <select id="fp-crop-type">
-        <option value="cabbage" selected>กะหล่ำปลี</option>
-        <option value="chili">พริก</option>
-        <option value="corn">ข้าวโพด</option>
-      </select>
-    </label>
-    <label style="margin-left:10px;">
-      พื้นที่แปลง (ไร่):
-      <input type="number" id="fp-npk-rai" step="0.1" min="0.1" value="1" style="width:80px;">
-    </label>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
-      <label>N (%): <input type="number" id="fp-n-pct" step="0.01" min="0" max="5" value="0.08" style="width:75px;"></label>
-      <label>P (ppm): <input type="number" id="fp-p-ppm" step="1" min="0" max="200" value="12" style="width:75px;"></label>
-      <label>K (ppm): <input type="number" id="fp-k-ppm" step="1" min="0" max="500" value="65" style="width:75px;"></label>
-    </div>
-    <div style="margin-top:10px;">
-      <button type="button" onclick="fpCalcNPK()">คำนวณปุ๋ย ก.ก./ไร่</button>
-    </div>
-    <div id="fp-npk-result" style="margin-top:10px;"></div>
-  </div>
-
-  <p style="margin:12px 0 0;font-size:12px;color:#64748b;">
-    หมายเหตุ: เป็นการประเมินเบื้องต้นสำหรับผู้ใช้งาน ควรอิงผลชุดตรวจ/แล็บจริงและทดสอบในแปลงย่อยก่อนใช้ปริมาณมาก
-  </p>
-</section>
     <!-- Top Header -->
     <header class="top-header">
       <div class="brand-left">
