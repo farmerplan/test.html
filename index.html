@@ -1148,6 +1148,16 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- v1.3.5 START: Soil Buttons -->
+<div id="fp-soil-toolbar" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+  <button type="button" id="fp-btn-ph" onclick="fpToggleSoilPanel('ph')">
+    1. ตรวจค่า pH ดิน (ก.ก./ไร่)
+  </button>
+  <button type="button" id="fp-btn-npk" onclick="fpToggleSoilPanel('npk')">
+    2. ตรวจธาตุ N-P-K (ก.ก./ไร่)
+  </button>
+</div>
+<!-- v1.3.5 END: Soil Buttons -->
     <!-- v1.3 - Soil pH & NPK Buttons (Visitor-facing) -->
 <div id="fp-soil-toolbar" class="notranslate-skip" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
   <button type="button" id="fp-btn-ph" onclick="fpToggleSoilPanel('ph')">
