@@ -1,6 +1,491 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
-<meta charset="utf-8">
-<title>FarmerPlan Test</title>
-<body><h1>TEST OK</h1></body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmerPlan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Noto+Sans+Lao:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f7f3;
+      --card: #ffffff;
+      --ink: #1b2b1d;
+      --muted: #586c5a;
+      --accent: #2e7d32;
+      --accent-dark: #1f5c23;
+      --border: #d4e3d4;
+      --soft: #eef5ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, 'Noto Sans Thai', 'Noto Sans TC', 'Noto Sans Lao', 'Noto Sans Khmer', 'Noto Sans Myanmar', sans-serif;
+      line-height: 1.5;
+      top: 0 !important;
+    }
+    /* ซ่อนแถบแบนเนอร์ด้านบนของ Google Translate */
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-balloon-frame { display: none !important; }
+    .goog-logo-link, .goog-te-gadget span { display: none !important; }
+    .goog-te-gadget { color: transparent !important; font-size: 0 !important; }
+    .goog-te-combo {
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 16px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+    select, input, button {
+      font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 8px 10px;
+      background: #fff; color: var(--ink);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-dark); }
+    button.ghost { background: var(--soft); }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; background: #fff; padding: 7px 12px; }
+    .seg button.active { background: var(--accent); color: #fff; }
+    .custom-box {
+      display: none; width: 100%; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px;
+    }
+    .hero {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 24px; }
+    .hero p { margin: 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select { width: 100%; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .stat { background: var(--soft); border-radius: 10px; padding: 12px; }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .gps-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 13px; }
+    .market-list { display: grid; gap: 8px; margin-top: 12px; }
+    .market-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fafcfa;
+    }
+    .market-item small { color: var(--muted); display: block; }
+    @media print {
+      .topbar, .actions, #marketForm, .no-print, .skiptranslate { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card, .hero { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="controls">
+        <!-- ปุ่มฐานหลัก TH / EN -->
+        <div class="seg" role="group" aria-label="Base Language">
+          <button type="button" id="btnBaseTh" class="active">ไทย (TH)</button>
+          <button type="button" id="btnBaseEn">English (EN)</button>
+        </div>
+
+        <!-- Google Translate สำหรับภาษาอื่นๆ -->
+        <label class="inline" title="Translate with Google">
+          <span>🌐</span>
+          <div id="google_translate_element" class="notranslate-skip"></div>
+        </label>
+
+        <!-- หน่วยพื้นที่ -->
+        <label class="inline">
+          <span data-i18n="unitLabel">หน่วยพื้นที่:</span>
+          <select id="fpUnitSelect" aria-label="Area Unit">
+            <option value="sqm">m²</option>
+            <option value="ha">ha</option>
+            <option value="rai">ไร่ (Rai)</option>
+            <option value="acre">Acre</option>
+            <option value="fen">分 (Fen)</option>
+            <option value="ping">坪 (Ping)</option>
+            <option value="custom" data-i18n="unitCustom">กำหนดเอง (Custom)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="controls no-print">
+        <button type="button" class="ghost" id="btnPrint" data-i18n="printBtn">พิมพ์ / บันทึก PDF</button>
+        <button type="button" class="ghost" id="btnIcs" data-i18n="exportIcs">ดาวน์โหลดปฏิทิน (.ics)</button>
+      </div>
+
+      <div class="custom-box" id="fpCustomUnitBox">
+        <input id="fpCustomUnitName" type="text" placeholder="e.g. งาน, sào">
+        <span>1 =</span>
+        <input id="fpCustomUnitSqm" type="number" step="any" min="0.0001" placeholder="m²">
+        <span>m²</span>
+        <button type="button" class="primary" id="fpSaveCustomUnit" data-i18n="saveBtn">บันทึก</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1 data-i18n="appTitle">FarmerPlan — วางแผนการปลูก</h1>
+      <p data-i18n="appSubtitle">คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานได้ฟรี</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 data-i18n="plannerTitle">ตั้งค่าแปลงเพาะปลูก</h2>
+        <div class="field">
+          <label for="cropSelect" data-i18n="cropLabel">ชนิดพืช</label>
+          <select id="cropSelect">
+            <option value="cabbage" data-i18n="cropCabbage">กะหล่ำปลี (65 วัน)</option>
+            <option value="chili" data-i18n="cropChili">พริก (90 วัน)</option>
+            <option value="lettuce" data-i18n="cropLettuce">ผักกาดหอม (45 วัน)</option>
+            <option value="tomato" data-i18n="cropTomato">มะเขือเทศ (75 วัน)</option>
+            <option value="corn" data-i18n="cropCorn">ข้าวโพดหวาน (80 วัน)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="areaInput" data-i18n="areaInputLabel">พื้นที่เพาะปลูก (ตามหน่วยที่เลือก)</label>
+          <input id="areaInput" type="number" step="any" min="0.01" value="1">
+        </div>
+
+        <div class="field">
+          <label for="startDateInput" data-i18n="startDateLabel">วันที่เริ่มปลูก</label>
+          <input id="startDateInput" type="date">
+        </div>
+
+        <div class="actions">
+          <button type="button" class="primary" id="calcBtn" data-i18n="calcBtn">คำนวณแผนการปลูก</button>
+          <button type="button" class="ghost" id="gpsBtn" data-i18n="measureBtn">วัดพื้นที่ (Hybrid / GPS)</button>
+        </div>
+        <div class="gps-box" id="gpsStatus" data-i18n="gpsIdle">ยังไม่ได้วัดพิกัด GPS</div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="resultTitle">สรุปผลการคำนวณ</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="k" data-i18n="areaLabel">พื้นที่เพาะปลูก</div>
+            <div class="v notranslate" id="outArea">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="plantCount">จำนวนต้นโดยประมาณ</div>
+            <div class="v notranslate" id="outPlants">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="harvestDate">วันเก็บเกี่ยวคาดการณ์</div>
+            <div class="v notranslate" id="outHarvest">-</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="cycleLabel">รอบการปลูก</div>
+            <div class="v" id="outCycle">-</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="marketTitle">ตลาดเกษตร (ฝากขายฟรี)</h2>
+      <form id="marketForm" class="controls">
+        <input id="marketCrop" type="text" required placeholder="Crop / พืชผล">
+        <input id="marketQty" type="text" required placeholder="Qty / ปริมาณ">
+        <input id="marketPrice" type="text" required placeholder="Price / ราคา">
+        <button type="submit" class="primary" data-i18n="addListingBtn">เพิ่มรายการ</button>
+      </form>
+      <div class="market-list" id="marketList"></div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    const FP_AREA_UNITS = {
+      sqm:  { label: 'm²',   sqm: 1 },
+      ha:   { label: 'ha',   sqm: 10000 },
+      rai:  { label: 'ไร่',   sqm: 1600 },
+      acre: { label: 'Acre', sqm: 4046.8564224 },
+      fen:  { label: '分',    sqm: 969.917 },
+      ping: { label: '坪',    sqm: 3.305785 }
+    };
+
+    const FP_CROPS = {
+      cabbage: { days: 65, plantsPerSqm: 4 },
+      chili:   { days: 90, plantsPerSqm: 2.5 },
+      lettuce: { days: 45, plantsPerSqm: 9 },
+      tomato:  { days: 75, plantsPerSqm: 3 },
+      corn:    { days: 80, plantsPerSqm: 4.5 }
+    };
+
+    const BASE_DICT = {
+      th: {
+        appTitle: 'FarmerPlan — วางแผนการปลูก',
+        appSubtitle: 'คำนวณพื้นที่ จำนวนต้น และวันเก็บเกี่ยว ใช้งานได้ฟรี',
+        unitLabel: 'หน่วยพื้นที่:', unitCustom: 'กำหนดเอง (Custom)', saveBtn: 'บันทึก',
+        plannerTitle: 'ตั้งค่าแปลงเพาะปลูก', cropLabel: 'ชนิดพืช',
+        cropCabbage: 'กะหล่ำปลี (65 วัน)', cropChili: 'พริก (90 วัน)', cropLettuce: 'ผักกาดหอม (45 วัน)',
+        cropTomato: 'มะเขือเทศ (75 วัน)', cropCorn: 'ข้าวโพดหวาน (80 วัน)',
+        areaInputLabel: 'พื้นที่เพาะปลูก (ตามหน่วยที่เลือก)', startDateLabel: 'วันที่เริ่มปลูก',
+        calcBtn: 'คำนวณแผนการปลูก', measureBtn: 'วัดพื้นที่ (Hybrid / GPS)',
+        gpsIdle: 'ยังไม่ได้วัดพิกัด GPS', resultTitle: 'สรุปผลการคำนวณ',
+        areaLabel: 'พื้นที่เพาะปลูก', plantCount: 'จำนวนต้นโดยประมาณ',
+        harvestDate: 'วันเก็บเกี่ยวคาดการณ์', cycleLabel: 'รอบการปลูก',
+        exportIcs: 'ดาวน์โหลดปฏิทิน (.ics)', printBtn: 'พิมพ์ / บันทึก PDF',
+        marketTitle: 'ตลาดเกษตร (ฝากขายฟรี)', addListingBtn: 'เพิ่มรายการ', delBtn: 'ลบ', daysUnit: 'วัน'
+      },
+      en: {
+        appTitle: 'FarmerPlan — Crop Planner',
+        appSubtitle: 'Calculate area, plant count, and harvest dates for free',
+        unitLabel: 'Area unit:', unitCustom: 'Custom unit', saveBtn: 'Save',
+        plannerTitle: 'Plot Settings', cropLabel: 'Crop',
+        cropCabbage: 'Cabbage (65 days)', cropChili: 'Chili (90 days)', cropLettuce: 'Lettuce (45 days)',
+        cropTomato: 'Tomato (75 days)', cropCorn: 'Sweet Corn (80 days)',
+        areaInputLabel: 'Planting area (in selected unit)', startDateLabel: 'Start date',
+        calcBtn: 'Calculate Plan', measureBtn: 'Measure Area (Hybrid / GPS)',
+        gpsIdle: 'GPS not measured yet', resultTitle: 'Calculation Summary',
+        areaLabel: 'Planting Area', plantCount: 'Estimated Plants',
+        harvestDate: 'Expected Harvest Date', cycleLabel: 'Growth Cycle',
+        exportIcs: 'Download Calendar (.ics)', printBtn: 'Print / Save PDF',
+        marketTitle: 'Farm Market (Free Listing)', addListingBtn: 'Add Listing', delBtn: 'Delete', daysUnit: 'days'
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let baseLang = 'th';
+    let lastPlan = null;
+
+    function storageGet(k, d = '') {
+      try { return localStorage.getItem(k) ?? d; } catch (_) { return d; }
+    }
+    function storageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
+    }
+
+    function getUnitFactor(unitKey) {
+      if (unitKey === 'custom') {
+        const f = parseFloat(storageGet('fp_custom_unit_sqm', '1'));
+        return Number.isFinite(f) && f > 0 ? f : 1;
+      }
+      return (FP_AREA_UNITS[unitKey] || FP_AREA_UNITS.sqm).sqm;
+    }
+
+    function getUnitLabel(unitKey) {
+      if (unitKey === 'custom') return storageGet('fp_custom_unit_name', 'unit') || 'unit';
+      return (FP_AREA_UNITS[unitKey] || FP_AREA_UNITS.sqm).label;
+    }
+
+    function formatArea(sqmValue) {
+      const unitKey = storageGet('fp_area_unit', 'rai');
+      const factor = getUnitFactor(unitKey);
+      const label = getUnitLabel(unitKey);
+      if (unitKey === 'sqm') return `${sqmValue.toFixed(2)} m²`;
+      return `${(sqmValue / factor).toFixed(2)} ${label} (${sqmValue.toFixed(2)} m²)`;
+    }
+
+    function resetGoogleTranslateToBase() {
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo && combo.value) {
+        combo.value = '';
+        combo.dispatchEvent(new Event('change'));
+      }
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    }
+
+    function applyBaseLang(lang) {
+      baseLang = lang === 'en' ? 'en' : 'th';
+      storageSet('fp_base_lang', baseLang);
+      document.documentElement.lang = baseLang;
+      $('btnBaseTh').classList.toggle('active', baseLang === 'th');
+      $('btnBaseEn').classList.toggle('active', baseLang === 'en');
+
+      const dict = BASE_DICT[baseLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k && Object.prototype.hasOwnProperty.call(dict, k)) el.textContent = dict[k];
+      });
+      renderMarket();
+      calculate();
+    }
+
+    function calculate() {
+      const cropKey = $('cropSelect').value;
+      const crop = FP_CROPS[cropKey] || FP_CROPS.cabbage;
+      const unitKey = storageGet('fp_area_unit', 'rai');
+      const rawArea = Math.max(0, parseFloat($('areaInput').value) || 0);
+      const sqm = rawArea * getUnitFactor(unitKey);
+      const startStr = $('startDateInput').value || new Date().toISOString().slice(0, 10);
+      const startDate = new Date(startStr + 'T00:00:00');
+      const harvestDate = new Date(startDate.getTime() + crop.days * 86400000);
+      const plants = Math.round(sqm * crop.plantsPerSqm);
+      const dict = BASE_DICT[baseLang];
+
+      $('outArea').textContent = formatArea(sqm);
+      $('outPlants').textContent = plants.toLocaleString();
+      $('outHarvest').textContent = harvestDate.toISOString().slice(0, 10);
+      $('outCycle').textContent = `${crop.days} ${dict.daysUnit}`;
+
+      lastPlan = { cropKey, sqm, plants, startDate, harvestDate, days: crop.days };
+    }
+
+    function downloadIcs() {
+      if (!lastPlan) return;
+      const fmt = (d) => d.toISOString().replace(/[-:]/g, '').slice(0, 8);
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FarmerPlan//EN',
+        'BEGIN:VEVENT',
+        `DTSTART;VALUE=DATE:${fmt(lastPlan.startDate)}`,
+        `SUMMARY:FarmerPlan - ${lastPlan.cropKey} (Planting)`,
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        `DTSTART;VALUE=DATE:${fmt(lastPlan.harvestDate)}`,
+        `SUMMARY:FarmerPlan - ${lastPlan.cropKey} (Harvest)`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'farmerplan.ics';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadMarket() {
+      try { return JSON.parse(storageGet('fp_market', '[]')) || []; } catch (_) { return []; }
+    }
+    function saveMarket(list) {
+      storageSet('fp_market', JSON.stringify(list));
+    }
+    function renderMarket() {
+      const list = loadMarket();
+      const delLabel = BASE_DICT[baseLang].delBtn;
+      const container = $('marketList');
+      container.innerHTML = '';
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'market-item';
+        row.innerHTML = `<div><strong>${escapeHtml(item.crop)}</strong><small>${escapeHtml(item.qty)} · ${escapeHtml(item.price)}</small></div>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ghost';
+        btn.textContent = delLabel;
+        btn.addEventListener('click', () => {
+          const next = loadMarket().filter((_, i) => i !== idx);
+          saveMarket(next);
+          renderMarket();
+        });
+        row.appendChild(btn);
+        container.appendChild(row);
+      });
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Init
+    $('startDateInput').value = new Date().toISOString().slice(0, 10);
+    const savedBase = storageGet('fp_base_lang', 'th');
+    const initialUnit = storageGet('fp_area_unit', savedBase === 'en' ? 'acre' : 'rai');
+    $('fpUnitSelect').value = initialUnit;
+    $('fpCustomUnitBox').style.display = initialUnit === 'custom' ? 'flex' : 'none';
+    $('fpCustomUnitName').value = storageGet('fp_custom_unit_name');
+    $('fpCustomUnitSqm').value = storageGet('fp_custom_unit_sqm');
+
+    $('btnBaseTh').addEventListener('click', () => {
+      resetGoogleTranslateToBase();
+      applyBaseLang('th');
+    });
+    $('btnBaseEn').addEventListener('click', () => {
+      resetGoogleTranslateToBase();
+      applyBaseLang('en');
+    });
+
+    $('fpUnitSelect').addEventListener('change', (e) => {
+      const u = e.target.value;
+      storageSet('fp_area_unit', u);
+      $('fpCustomUnitBox').style.display = u === 'custom' ? 'flex' : 'none';
+      calculate();
+    });
+
+    $('fpSaveCustomUnit').addEventListener('click', () => {
+      const name = $('fpCustomUnitName').value.trim();
+      const sqm = parseFloat($('fpCustomUnitSqm').value);
+      if (!name || !Number.isFinite(sqm) || sqm <= 0) return;
+      storageSet('fp_custom_unit_name', name);
+      storageSet('fp_custom_unit_sqm', String(sqm));
+      storageSet('fp_area_unit', 'custom');
+      calculate();
+    });
+
+    $('calcBtn').addEventListener('click', calculate);
+    $('cropSelect').addEventListener('change', calculate);
+    $('areaInput').addEventListener('input', calculate);
+    $('startDateInput').addEventListener('change', calculate);
+    $('btnPrint').addEventListener('click', () => window.print());
+    $('btnIcs').addEventListener('click', downloadIcs);
+
+    $('gpsBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        $('gpsStatus').textContent = 'Geolocation not supported';
+        return;
+      }
+      $('gpsStatus').textContent = 'GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          $('gpsStatus').textContent = `GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(accuracy)}m)`;
+        },
+        (err) => { $('gpsStatus').textContent = `GPS error: ${err.message}`; }
+      );
+    });
+
+    $('marketForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const crop = $('marketCrop').value.trim();
+      const qty = $('marketQty').value.trim();
+      const price = $('marketPrice').value.trim();
+      if (!crop || !qty || !price) return;
+      const list = loadMarket();
+      list.unshift({ crop, qty, price });
+      saveMarket(list);
+      e.target.reset();
+      renderMarket();
+    });
+
+    applyBaseLang(savedBase);
+
+    window.googleTranslateElementInit = function () {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'th',
+          includedLanguages: 'th,en,zh-TW,vi,id,ms,lo,km,my,tl',
+          layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false
+        },
+        'google_translate_element'
+      );
+    };
+  })();
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
 </html>
