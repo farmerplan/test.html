@@ -3224,6 +3224,12 @@
     phBox.style.display = (mode === 'ph') ? 'block' : 'none';
     npkBox.style.display = (mode === 'npk') ? 'block' : 'none';
     fpApplySoilLang(fpGetSoilLang());
+    /* for down */
+    panel.style.display = 'block';
+phBox.style.display = (mode === 'ph') ? 'block' : 'none';
+npkBox.style.display = (mode === 'npk') ? 'block' : 'none';
+fpApplySoilLang(fpGetSoilLang());
+panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function fpCalcPH() {
